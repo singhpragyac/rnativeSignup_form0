@@ -21,10 +21,34 @@ const Login = ({ navigation }) => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errors, setErrors] = useState({});
+
+    const validateForm = () => {
+    let newErrors = {};
+
+    // Email validation
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = "Enter a valid email";
+    }
+
+    // Password Validation
+    if (!password) {
+      newErrors.password = "Password is required";
+    } 
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handlelogin = async () => {
+    if (!validateForm()) {
+      return;
+    }
     try {
-      const user = await axios.post("http:///10.52.212.55:8090/api/v1/auth/login",{email, password});
+      const user = await axios.post("http://10.215.70.55:8090/api/v1/auth/login",{email, password});
 
       if(user.data.success) {
         await AsyncStorage.setItem("token", user.data.token);
@@ -87,6 +111,9 @@ const Login = ({ navigation }) => {
                   value={email}
                   onChangeText={setEmail}
                 />
+                {errors.email && (
+                  <Text style={{ color: "red", paddingHorizontal:12  }}>{errors.email}</Text>
+                )}
               </Animated.View>
 
               <Animated.View entering={FadeInDown.delay(400).duration(1000).springify()} style={styles.inputbox_container}>
@@ -98,6 +125,9 @@ const Login = ({ navigation }) => {
                   value={password}
                   onChangeText={setPassword}
                 />
+                {errors.password && (
+                  <Text style={{ color: "red", paddingHorizontal:12  }}>{errors.password}</Text>
+                )}
               </Animated.View>
 
               <Animated.View entering={FadeInDown.delay(600).duration(1000).springify()} style={{marginVertical:10}}>

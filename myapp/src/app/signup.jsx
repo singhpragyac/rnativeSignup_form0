@@ -12,23 +12,63 @@ import {
 } from "react-native";
 import axios from "axios";
 
-import Animated,{ FadeIn, FadeOut,FadeInUp, FadeInDown } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  FadeInUp,
+  FadeInDown,
+} from "react-native-reanimated";
 
 const Signup = ({ navigation }) => {
-
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [errors, setErrors] = useState({});
+
+  const validateForm = () => {
+    let newErrors = {};
+
+    // Email validation
+    if (!email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/\S+@\S+\.\S+/.test(email)) {
+      newErrors.email = "Enter a valid email";
+    }
+
+    // Password Validation
+    if (!password) {
+      newErrors.password = "Password is required";
+    } else if (password.length < 6) {
+      newErrors.password = "Password must be at least 6 characters";
+    }
+
+    // Confirm Password Validation
+    if (!confirmPassword) {
+      newErrors.confirmPassword = "Password is required";
+    } else if (password !== confirmPassword) {
+      newErrors.email = "Passwords do not match";
+    }
+
+    setErrors(newErrors);
+
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSignup = async () => {
+    if (!validateForm()) {
+      return;
+    }
     try {
-      const user = await axios.post("http://10.52.212.55:8090/api/v1/auth/signup",{email, password, confirmPassword});
+      const user = await axios.post(
+        "http://10.215.70.55:8090/api/v1/auth/signup",
+        { email, password, confirmPassword },
+      );
 
-      if(user.data.success) {
+      if (user.data.success) {
         console.log("user signup successfully");
-        navigation.navigate("login")
+        navigation.navigate("login");
       }
-    } catch(error) {
+    } catch (error) {
       console.log(error);
     }
   };
@@ -49,11 +89,13 @@ const Signup = ({ navigation }) => {
           position: "absolute",
         }}
       >
-        <Animated.Image entering={FadeInUp.delay(200).duration(500).springify()}
+        <Animated.Image
+          entering={FadeInUp.delay(200).duration(500).springify()}
           source={require("../../assets/images/form_img/light.png")}
           style={{ width: 100, height: 250 }}
         />
-        <Animated.Image entering={FadeInUp.delay(400).duration(500).springify()}
+        <Animated.Image
+          entering={FadeInUp.delay(400).duration(500).springify()}
           source={require("../../assets/images/form_img/light.png")}
           style={{ width: 60, height: 150 }}
         />
@@ -70,13 +112,20 @@ const Signup = ({ navigation }) => {
         >
           <View style={styles.form_container}>
             <View style={{ alignItems: "center" }}>
-              <Animated.Text entering={FadeInUp.delay(400).duration(500).springify()}ext style={{ fontSize: 36, fontWeight: "600", color: "white" }}>
+              <Animated.Text
+                entering={FadeInUp.delay(400).duration(500).springify()}
+                ext
+                style={{ fontSize: 36, fontWeight: "600", color: "white" }}
+              >
                 Sign up
               </Animated.Text>
             </View>
 
             <View style={{ paddingVertical: 100, marginHorizontal: 20 }}>
-              <Animated.View entering={FadeInDown.delay(200).duration(1000).springify()} style={styles.inputbox_container}>
+              <Animated.View
+                entering={FadeInDown.delay(200).duration(1000).springify()}
+                style={styles.inputbox_container}
+              >
                 <TextInput
                   placeholder="Enter your email"
                   placeholderTextColor={"rgb(124, 114, 109)"}
@@ -84,9 +133,15 @@ const Signup = ({ navigation }) => {
                   value={email}
                   onChangeText={setEmail}
                 />
+                {errors.email && (
+                  <Text style={{ color: "red", paddingHorizontal:12 }} >{errors.email}</Text>
+                )}
               </Animated.View>
 
-              <Animated.View entering={FadeInDown.delay(400).duration(1000).springify()} style={styles.inputbox_container}>
+              <Animated.View
+                entering={FadeInDown.delay(400).duration(1000).springify()}
+                style={styles.inputbox_container}
+              >
                 <TextInput
                   placeholder="Enter Password"
                   placeholderTextColor={"rgb(124, 114, 109)"}
@@ -95,9 +150,15 @@ const Signup = ({ navigation }) => {
                   value={password}
                   onChangeText={setPassword}
                 />
+                {errors.password && (
+                  <Text style={{ color: "red", paddingHorizontal:12  }}>{errors.password}</Text>
+                )}
               </Animated.View>
 
-              <Animated.View entering={FadeInDown.delay(600).duration(1000).springify()} style={styles.inputbox_container}>
+              <Animated.View
+                entering={FadeInDown.delay(600).duration(1000).springify()}
+                style={styles.inputbox_container}
+              >
                 <TextInput
                   placeholder="Confirm Password"
                   placeholderTextColor={"rgb(124, 114, 109)"}
@@ -106,14 +167,21 @@ const Signup = ({ navigation }) => {
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
                 />
+                {errors.confirmPassword && (
+                  <Text style={{ color: "red", paddingHorizontal:12  }}>{errors.confirmPassword}</Text>
+                )}
               </Animated.View>
-              <Animated.View entering={FadeInDown.delay(800).duration(1000).springify()} style={{marginVertical:10}}>
+              <Animated.View
+                entering={FadeInDown.delay(800).duration(1000).springify()}
+                style={{ marginVertical: 10 }}
+              >
                 <TouchableOpacity style={styles.btn} onPress={handleSignup}>
                   <Text style={{ color: "white", fontSize: 20 }}>SignUp</Text>
                 </TouchableOpacity>
               </Animated.View>
 
-              <Animated.View entering={FadeInDown.delay(1000).duration(1000).springify()}
+              <Animated.View
+                entering={FadeInDown.delay(1000).duration(1000).springify()}
                 style={{
                   flexDirection: "row",
                   justifyContent: "center",
