@@ -19,40 +19,68 @@ import Animated, {
   FadeInDown,
 } from "react-native-reanimated";
 
+import {signUpSchema} from  "../validation/sign-upSchema"
+
 const Signup = ({ navigation }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState({});
 
+  // const validateForm = () => {
+  //   let newErrors = {};
+
+  //   // Email validation
+  //   if (!email.trim()) {
+  //     newErrors.email = "Email is required";
+  //   } else if (!/\S+@\S+\.\S+/.test(email)) {
+  //     newErrors.email = "Enter a valid email";
+  //   }
+
+  //   // Password Validation
+  //   if (!password) {
+  //     newErrors.password = "Password is required";
+  //   } else if (password.length < 6) {
+  //     newErrors.password = "Password must be at least 6 characters";
+  //   }
+
+  //   // Confirm Password Validation
+  //   if (!confirmPassword) {
+  //     newErrors.confirmPassword = "Password is required";
+  //   } else if (password !== confirmPassword) {
+  //     newErrors.email = "Passwords do not match";
+  //   }
+
+  //   setErrors(newErrors);
+
+  //   return Object.keys(newErrors).length === 0;
+  // };
+
   const validateForm = () => {
-    let newErrors = {};
+    const result = signUpSchema.safeParse({
+      email,
+      password,
+      confirmPassword
+    });
 
-    // Email validation
-    if (!email.trim()) {
-      newErrors.email = "Email is required";
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newErrors.email = "Enter a valid email";
+    if(!result.success){
+      const fieldErrors = {}
+
+      result.error.issues.forEach((issue) => {
+        const field = issue.path[0];
+
+        if(field) {
+          fieldErrors[field]= issue.message;
+        }
+      });
+
+      setErrors(fieldErrors);
+      return false
     }
 
-    // Password Validation
-    if (!password) {
-      newErrors.password = "Password is required";
-    } else if (password.length < 6) {
-      newErrors.password = "Password must be at least 6 characters";
-    }
-
-    // Confirm Password Validation
-    if (!confirmPassword) {
-      newErrors.confirmPassword = "Password is required";
-    } else if (password !== confirmPassword) {
-      newErrors.email = "Passwords do not match";
-    }
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
-  };
+    setErrors({});
+    return true;
+  }
 
   const handleSignup = async () => {
     if (!validateForm()) {
@@ -60,7 +88,7 @@ const Signup = ({ navigation }) => {
     }
     try {
       const user = await axios.post(
-        "http://10.215.70.55:8090/api/v1/auth/signup",
+        "http://10.208.101.55:8090/api/v1/auth/signup",
         { email, password, confirmPassword },
       );
 
@@ -114,7 +142,6 @@ const Signup = ({ navigation }) => {
             <View style={{ alignItems: "center" }}>
               <Animated.Text
                 entering={FadeInUp.delay(400).duration(500).springify()}
-                ext
                 style={{ fontSize: 36, fontWeight: "600", color: "white" }}
               >
                 Sign up

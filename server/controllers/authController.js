@@ -79,7 +79,7 @@ export const loginController = async (req, res) => {
             });
         }
 
-        const matchPassword = bcrypt.compare(password,user.password);
+        const matchPassword = await bcrypt.compare(password,user.password);
 
         if (!matchPassword) {
             return res.status(401).send({

@@ -14,6 +14,8 @@ import {
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
+import {logInSchema} from "../validation/log-inSchema"
+
 
 import Animated,{ FadeIn, FadeOut,FadeInUp, FadeInDown } from 'react-native-reanimated';
 
@@ -23,32 +25,55 @@ const Login = ({ navigation }) => {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
 
-    const validateForm = () => {
-    let newErrors = {};
+  //   const validateForm = () => {
+  //   let newErrors = {};
 
-    // Email validation
-    if (!email.trim()) {
-      newErrors.email = "Email is required";
-    } else if (!/\S+@\S+\.\S+/.test(email)) {
-      newErrors.email = "Enter a valid email";
+  //   // Email validation
+  //   if (!email.trim()) {
+  //     newErrors.email = "Email is required";
+  //   } else if (!/\S+@\S+\.\S+/.test(email)) {
+  //     newErrors.email = "Enter a valid email";
+  //   }
+
+  //   // Password Validation
+  //   if (!password) {
+  //     newErrors.password = "Password is required";
+  //   } 
+
+  //   setErrors(newErrors);
+
+  //   return Object.keys(newErrors).length === 0;
+  // };
+
+  const validateForm = () => {
+    const result = logInSchema.safeParse({
+      email, password
+    });
+
+    if(!result.success) {
+      const fieldErrors = {}
+
+      result.error.issues.forEach((issue) => {
+        const field = issue.path[0];
+
+        if(field) {
+          fieldErrors[field] = issue.message;
+        }
+      });
+
+      setErrors(fieldErrors);
+      return false;
     }
-
-    // Password Validation
-    if (!password) {
-      newErrors.password = "Password is required";
-    } 
-
-    setErrors(newErrors);
-
-    return Object.keys(newErrors).length === 0;
-  };
+    setErrors({});
+    return true;
+  }
 
   const handlelogin = async () => {
     if (!validateForm()) {
       return;
     }
     try {
-      const user = await axios.post("http://10.215.70.55:8090/api/v1/auth/login",{email, password});
+      const user = await axios.post("http://10.208.101.55:8090/api/v1/auth/login",{email, password});
 
       if(user.data.success) {
         await AsyncStorage.setItem("token", user.data.token);
