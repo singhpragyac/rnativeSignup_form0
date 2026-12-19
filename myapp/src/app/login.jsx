@@ -15,11 +15,13 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import {logInSchema} from "../validation/log-inSchema"
-
+import { useRouter } from 'expo-router';
 
 import Animated,{ FadeIn, FadeOut,FadeInUp, FadeInDown } from 'react-native-reanimated';
 
 const Login = ({ navigation }) => {
+
+const router = useRouter();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -68,22 +70,24 @@ const Login = ({ navigation }) => {
     return true;
   }
 
-  const handlelogin = async () => {
-    if (!validateForm()) {
-      return;
-    }
-    try {
-      const user = await axios.post("http://10.208.101.55:8090/api/v1/auth/login",{email, password});
-
-      if(user.data.success) {
-        await AsyncStorage.setItem("token", user.data.token);
-        console.log("user login successfuly");
-        navigation.replace("home");
+    const handlelogin = async () => {
+      if (!validateForm()) {
+        return;
       }
-    } catch(error) {
-      console.log(error);
-    }
-  };
+      try {
+        const user = await axios.post("http://10.208.101.55:8090/api/v1/auth/login",{email, password});
+
+        if(user.data.success) {
+          await AsyncStorage.setItem("token", user.data.token);
+          const savedToken = await AsyncStorage.getItem("token");
+          console.log("stored token", savedToken);
+          console.log("user login successfuly");
+         router.push("/home")
+        }
+      } catch(error) {
+        console.log(error);
+      }
+    };
 
   return (
     <View style={styles.container}>
@@ -169,7 +173,7 @@ const Login = ({ navigation }) => {
                 }}
               >
                 <Text>Don't have an account? </Text>
-                <TouchableOpacity onPress={() => navigation.navigate("signup")}>
+                <TouchableOpacity onPress={() => router.push("/signup")}>
                   <Text style={{ color: "rgba(16, 118, 219, 0.47)" }}>
                     Sign Up
                   </Text>

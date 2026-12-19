@@ -20,8 +20,12 @@ import Animated, {
 } from "react-native-reanimated";
 
 import {signUpSchema} from  "../validation/sign-upSchema"
+import { useRouter } from 'expo-router';
 
 const Signup = ({ navigation }) => {
+  
+const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -216,7 +220,7 @@ const Signup = ({ navigation }) => {
                 }}
               >
                 <Text>Already have an account? </Text>
-                <TouchableOpacity onPress={() => navigation.navigate("login")}>
+                <TouchableOpacity onPress={() => router.push("/login")}>
                   <Text style={{ color: "rgba(16, 118, 219, 0.47)" }}>
                     Login
                   </Text>
